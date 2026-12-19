@@ -1,0 +1,67 @@
+diff --git a/hook/build.dart b/hook/build.dart
+index 3ef944e5085d5c3d6ffeec57de78697e361b78a6..0525e5d3438ff0e9f232de42b2fc97287f4dfba1 100644
+--- a/hook/build.dart
++++ b/hook/build.dart
+@@ -7,7 +7,8 @@ import 'dart:io';
+ import 'package:boring/src/hook_helpers/build_options.dart'
+     show BuildModeEnum, BuildOptions;
+ import 'package:boring/src/hook_helpers/fetch.dart' show fetchPrebuiltLibrary;
+-import 'package:boring/src/hook_helpers/targets.dart' show libraryFileName;
++import 'package:boring/src/hook_helpers/targets.dart'
++    show libraryFileName, prebuiltTargets;
+ import 'package:code_assets/code_assets.dart';
+ import 'package:hooks/hooks.dart';
+ import 'package:native_toolchain_cmake/native_toolchain_cmake.dart';
+@@ -33,6 +34,19 @@ Future<void> main(List<String> args) async {
+ 
+     switch (buildOptions.buildMode) {
+       case BuildModeEnum.fetch:
++        // Control Center patch: a target with no prebuilt library (Windows
++        // ARM64) builds from the vendored source instead of failing, so one
++        // pubspec serves every target. Decided by the target, before any
++        // download: a prebuilt that fails to download or verify is still an
++        // error.
++        if (!_hasPrebuiltLibrary(input)) {
++          stdout.writeln(
++            'boring: no prebuilt library for this target, building from '
++            'source.',
++          );
++          await _buildLocalCMake(input, output, static: static);
++          break;
++        }
+         final library = await fetchPrebuiltLibrary(input, static: static);
+         _addLibrary(input, output, library, static: static);
+       case BuildModeEnum.checkout:
+@@ -50,6 +64,16 @@ Future<void> main(List<String> args) async {
+ ///
+ /// A [static] library is sent to hook/link.dart, which links it into the
+ /// dynamic library that is bundled.
++bool _hasPrebuiltLibrary(BuildInput input) {
++  final code = input.config.code;
++  final iosSdk = code.targetOS == OS.iOS ? code.iOS.targetSdk : null;
++  return prebuiltTargets.contains((
++    code.targetOS,
++    code.targetArchitecture,
++    iosSdk,
++  ));
++}
++
+ void _addLibrary(
+   BuildInput input,
+   BuildOutputBuilder output,
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index f26b52ca3eea37c6b007ffc4798c285f048c5cd6..f91a4e58cfe8e0540c8f6b2089210f839c1e75d2 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -88,7 +88,10 @@ else()
+ endif()
+ 
+ if(MSVC)
+-  set(MSVC_DISABLED_WARNINGS_STR " -wd4100 -wd4127 -wd4132 -wd4244 -wd4267 -wd4706 -wd4141 -wd4201")
++  # Control Center patch: -wd4702 (unreachable code), which BoringSSL itself
++  # disables as too aggressive. An assembly-free build (MSVC on Windows ARM64)
++  # trips it on constant-false hardware capability checks.
++  set(MSVC_DISABLED_WARNINGS_STR " -wd4100 -wd4127 -wd4132 -wd4244 -wd4267 -wd4706 -wd4702 -wd4141 -wd4201")
+   # -Gy and -Gw put each function and variable in its own COMDAT, so the link
+   # hook can drop the unused ones. BoringSSL doesn't use RTTI (-GR-).
+   # -Brepro leaves the timestamps out of the objects and libraries, so that

@@ -1,0 +1,191 @@
+diff --git a/lib/record_linux.dart b/lib/record_linux.dart
+index d4089b1034c151b5fef2f11b981f27da6c825163..d3480aa2bdfcad454b23898140fd99cc906320bc 100644
+--- a/lib/record_linux.dart
++++ b/lib/record_linux.dart
+@@ -8,6 +8,7 @@ import 'package:record_platform_interface/record_platform_interface.dart';
+ import 'src/codec_caps.dart';
+ import 'src/linux_recorder.dart';
+ import 'src/pactl_devices.dart';
++import 'src/pactl_devices.dart' as pactl show parsePipeWireInputDevices;
+ 
+ class RecordLinux extends RecordPlatform {
+   RecordLinux({@visibleForTesting LinuxRecorder Function()? newRecorder})
+@@ -19,6 +20,12 @@ class RecordLinux extends RecordPlatform {
+ 
+   final LinuxRecorder Function() _newRecorder;
+ 
++  /// Parses `pw-dump` output into the capture sources it lists, which is what
++  /// [listInputDevices] reads on a system without PulseAudio's `pactl`.
++  @visibleForTesting
++  static List<InputDevice> parsePipeWireInputDevices(String json) =>
++      pactl.parsePipeWireInputDevices(json);
++
+   // One per AudioRecorder, so recorders never stop each other's capture.
+   final _recorders = <String, LinuxRecorder>{};
+ 
+diff --git a/lib/src/capture_pipeline.dart b/lib/src/capture_pipeline.dart
+index b56a395a09221754fed488ea460edbe5045e0635..ab0592f255d5c54c0daa957112544231d2e56074 100644
+--- a/lib/src/capture_pipeline.dart
++++ b/lib/src/capture_pipeline.dart
+@@ -12,9 +12,16 @@ import 'process_args.dart';
+ ///
+ /// parecord (capture) -> amplitude -> ffmpeg (encode) -> file
+ class CapturePipeline {
+-  CapturePipeline({this.parecordBin = 'parecord', this.ffmpegBin = 'ffmpeg'});
++  CapturePipeline({
++    this.parecordBin = 'parecord',
++    this.ffmpegBin = 'ffmpeg',
++    this.pwRecordBin = 'pw-record',
++  });
+ 
+   final String parecordBin;
++
++  /// PipeWire's own capture tool, used when [parecordBin] is not installed.
++  final String pwRecordBin;
+   final String ffmpegBin;
+ 
+   final amplitude = AmplitudeTracker();
+@@ -130,9 +137,22 @@ class CapturePipeline {
+     );
+   }
+ 
++  /// Starts `parecord`, or PipeWire's `pw-record` when PulseAudio's tools are
++  /// not installed (a PipeWire-only system such as NixOS ships no `parecord`).
++  /// Both write raw s16le to stdout.
++  Future<Process> _startCaptureProcess(RecordConfig config) async {
++    try {
++      return await Process.start(parecordBin, parecordArgs(config));
++    } on ProcessException catch (e) {
++      // ENOENT: the executable itself is missing, not a tool that ran and failed.
++      if (e.errorCode != 2) rethrow;
++      return Process.start(pwRecordBin, pwRecordArgs(config));
++    }
++  }
++
+   Future<void> _startParecord(RecordConfig config) async {
+     final pcm = _pcm;
+-    final process = await Process.start(parecordBin, parecordArgs(config));
++    final process = await _startCaptureProcess(config);
+ 
+     // The take may end while parecord starts.
+     if (pcm == null || !identical(pcm, _pcm)) {
+diff --git a/lib/src/pactl_devices.dart b/lib/src/pactl_devices.dart
+index 94e2fff9077e64be224846ddfe222aabc1414a32..4166b8aac95bd7cf5f3a59596bdbc6a001f1c2c5 100644
+--- a/lib/src/pactl_devices.dart
++++ b/lib/src/pactl_devices.dart
+@@ -6,15 +6,88 @@ import 'package:flutter/foundation.dart';
+ import 'package:record_platform_interface/record_platform_interface.dart';
+ 
+ /// Lists the input sources exposed by PulseAudio / PipeWire.
++///
++/// Without `pactl` (a PipeWire-only system such as NixOS ships none of
++/// PulseAudio's tools), reads PipeWire's own `pw-dump` instead.
+ Future<List<InputDevice>> listPactlInputDevices() async {
+-  return parsePactlSources(await runPactl(['list', 'sources']));
++  try {
++    return parsePactlSources(await runPactl(['list', 'sources']));
++  } on ProcessException catch (e) {
++    if (!_isMissingBinary(e)) rethrow;
++    return _listPipeWireInputDevices();
++  }
+ }
+ 
+ /// Lists the names of the input sources, which `--device` takes.
+ ///
+ /// Reads `pactl list short sources`, which plain PulseAudio fills too.
+ Future<Set<String>> listPactlSourceNames() async {
+-  return parseShortSourceNames(await runPactl(['list', 'short', 'sources']));
++  try {
++    return parseShortSourceNames(await runPactl(['list', 'short', 'sources']));
++  } on ProcessException catch (e) {
++    if (!_isMissingBinary(e)) rethrow;
++    // A PipeWire device's id is its node name, which `pw-record --target` takes.
++    return {for (final device in await _listPipeWireInputDevices()) device.id};
++  }
++}
++
++/// Whether [e] means the executable itself is missing (ENOENT), as opposed to
++/// a tool that ran and failed.
++bool _isMissingBinary(ProcessException e) => e.errorCode == 2;
++
++Future<List<InputDevice>> _listPipeWireInputDevices() async {
++  const pwDumpBin = 'pw-dump';
++  final result = await Process.run(pwDumpBin, const []);
++  if (result.exitCode != 0) {
++    throw ProcessException(
++      pwDumpBin,
++      const [],
++      '${result.stderr}'.trim(),
++      result.exitCode,
++    );
++  }
++  return parsePipeWireInputDevices('${result.stdout}');
++}
++
++/// Parses `pw-dump` output into the capture sources it lists. A device's id
++/// is its `node.name`, which `pw-record --target` accepts.
++@visibleForTesting
++List<InputDevice> parsePipeWireInputDevices(String json) {
++  final decoded = jsonDecode(json);
++  if (decoded is! List) return const [];
++
++  final devices = <InputDevice>[];
++  for (final object in decoded) {
++    if (object is! Map || object['type'] != 'PipeWire:Interface:Node') {
++      continue;
++    }
++    final info = object['info'];
++    final props = info is Map ? info['props'] : null;
++    if (props is! Map) continue;
++
++    // Sinks' monitors are not nodes of their own here, so a source class is
++    // always a real (or virtual) input.
++    final mediaClass = props['media.class'];
++    if (mediaClass is! String ||
++        !(mediaClass == 'Audio/Source' ||
++            mediaClass.startsWith('Audio/Source/') ||
++            mediaClass == 'Audio/Duplex')) {
++      continue;
++    }
++    final name = props['node.name'];
++    if (name is! String || name.isEmpty) continue;
++
++    final description = props['node.description'] ?? props['node.nick'];
++    devices.add(
++      InputDevice(
++        id: name,
++        label: description is String && description.isNotEmpty
++            ? description
++            : name,
++      ),
++    );
++  }
++  return devices;
+ }
+ 
+ /// Runs pactl and returns its output, one entry per line; throws when pactl
+diff --git a/lib/src/process_args.dart b/lib/src/process_args.dart
+index 6ec518bcd600650621901df09754004df8fd50fa..d0b26ed293fa01128c8648b2bbdb14569fa156aa 100644
+--- a/lib/src/process_args.dart
++++ b/lib/src/process_args.dart
+@@ -19,6 +19,20 @@ List<String> parecordArgs(
+   ];
+ }
+ 
++/// The `pw-record` equivalent of [parecordArgs], for a system without
++/// PulseAudio's tools. Writes raw s16le to stdout too.
++List<String> pwRecordArgs(RecordConfig config) {
++  return [
++    '--raw',
++    '--format=s16',
++    '--rate=${config.sampleRate}',
++    '--channels=${config.numChannels}',
++    '--latency=100ms',
++    if (config.device != null) '--target=${config.device!.id}',
++    '-',
++  ];
++}
++
+ /// Returns the ffmpeg output arguments for [encoder].
+ List<String> ffmpegEncoderArgs(AudioEncoder encoder, String path, int bitRate) {
+   switch (encoder) {

@@ -61,32 +61,33 @@ packages:
     dependency: "direct main"
     description:
       name: auto_updater
-      sha256: "74fd008b021d15e4fc50fb5f1923870e6374ae831bb1168241c23bc35a4e898b"
+      sha256: e294217bedc865785f0a71877e3ceae5bb38dd8da214bf60e6abb481ec625be1
       url: "https://pub.dev"
     source: hosted
-    version: "1.0.0"
-  auto_updater_macos:
-    dependency: transitive
-    description:
-      name: auto_updater_macos
-      sha256: ef9de0daf38d782d2243fe131503a9404d62df762f5386e5360020e43c01867f
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.0.0"
+    version: "2.0.0"
   auto_updater_platform_interface:
     dependency: transitive
     description:
       name: auto_updater_platform_interface
-      sha256: ed5dff8cea18c58bc5ac787ff9122fedd1644272e02015d28c9b592f8078c5dc
+      sha256: "3283f63d1b5d3b031892a6a56ad81e7762b7bda81d7fdaf9d67b315c7ad3d4a3"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.0.0"
+  auto_updater_sparkle:
+    dependency: "direct main"
+    description:
+      name: auto_updater_sparkle
+      sha256: "4e3c0b462bc4f06fe3d4b5c93bd2ba026e95f6662f9cedbe8dae69f342d76838"
       url: "https://pub.dev"
     source: hosted
     version: "1.0.0"
-  auto_updater_windows:
+  auto_updater_winsparkle:
     dependency: "direct main"
     description:
-      path: ".dart_tool/patchwork/auto_updater_windows@1.0.0"
-      relative: true
-    source: path
+      name: auto_updater_winsparkle
+      sha256: f37e012bb396e04091e800b11338fa97160f9e4647886fb33e1fc6dbe3a974a2
+      url: "https://pub.dev"
+    source: hosted
     version: "1.0.0"
   boolean_selector:
     dependency: transitive
@@ -96,6 +97,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.2"
+  boring:
+    dependency: "direct dev"
+    description:
+      path: ".dart_tool/patchwork/boring@0.6.0"
+      relative: true
+    source: path
+    version: "0.6.0"
   build:
     dependency: transitive
     description:
@@ -226,10 +234,10 @@ packages:
     dependency: "direct overridden"
     description:
       name: code_assets
-      sha256: "828110d598123b5ea96c00c9f3c72105bf79f8ee36c20a39b26209ade421ec57"
+      sha256: "1ef22a0be3af9370bd9481ac76db114db92bfe75d5ca2b2d7bc911764478a4d9"
       url: "https://pub.dev"
     source: hosted
-    version: "2.1.0"
+    version: "2.2.0"
   code_builder:
     dependency: transitive
     description:
@@ -1069,10 +1077,10 @@ packages:
     dependency: transitive
     description:
       name: native_toolchain_c
-      sha256: "90eaad8059ebc2004a63810a4696ea9acdb02473e47ed3b6b3bafb100ac77e31"
+      sha256: "6c049c1ca4854a8dc0f118042eefef3e3eac572ad9e5f4047e44cf3dcb9191f0"
       url: "https://pub.dev"
     source: hosted
-    version: "0.19.5"
+    version: "0.19.7"
   native_toolchain_cmake:
     dependency: "direct dev"
     description:
@@ -1105,6 +1113,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.0"
+  objective_c:
+    dependency: transitive
+    description:
+      name: objective_c
+      sha256: c965d264fd4b0b4dd402dce9d049b70656bf98d3ca108b9bc55d2544ceadbe5e
+      url: "https://pub.dev"
+    source: hosted
+    version: "9.6.4"
   oniguruma_dart:
     dependency: transitive
     description:
@@ -1365,49 +1381,41 @@ packages:
     dependency: "direct main"
     description:
       name: record
-      sha256: "7c4467dec63435c9206db183f8a4672cf8a62f5e5579e45803ceada8330756e7"
+      sha256: "3bbb68002de8bb2fc7178b6c955254fa882e2fe4c33fa98db4b98dd662d8a1d6"
       url: "https://pub.dev"
     source: hosted
-    version: "7.1.2"
+    version: "7.2.0"
   record_android:
     dependency: transitive
     description:
       name: record_android
-      sha256: "28f1108626a190e249b01ffa9f639070e31e5157474b64a5ae380bf36aec9559"
+      sha256: "68c8cb40628a460b2a8bdf746697bd798a71cca7b03b8dac20e752d50425900f"
       url: "https://pub.dev"
     source: hosted
-    version: "2.1.2"
-  record_ios:
+    version: "2.3.0"
+  record_darwin:
     dependency: transitive
     description:
-      name: record_ios
-      sha256: "21d189f49a598af4697dac4cc9e48389ac0a1fb3e916622b5504a58d9b96313e"
+      name: record_darwin
+      sha256: "6ff6477febaa928ae3a294014f1254c766aaf6bb8f288f02cbe7cda1b9e9be87"
       url: "https://pub.dev"
     source: hosted
-    version: "2.1.1"
+    version: "2.0.0"
   record_linux:
     dependency: "direct main"
     description:
-      path: ".dart_tool/patchwork/record_linux@2.1.1"
+      path: ".dart_tool/patchwork/record_linux@2.2.0"
       relative: true
     source: path
-    version: "2.1.1"
-  record_macos:
-    dependency: transitive
-    description:
-      name: record_macos
-      sha256: ced7495abf3d683e8a7dbe8fc96df8ea5722837a26f922b7cb7c5de11661bb46
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.1.1"
+    version: "2.2.0"
   record_platform_interface:
     dependency: transitive
     description:
       name: record_platform_interface
-      sha256: d94b37cadb8fe203e64b0e9893271c0b71b34f2550ee7fb0c6105d650e00c1f5
+      sha256: "970b2a2c4ac4dc666adca8a41fefc3c4b0c62ef1dfc3c46ba5400def7155ac1a"
       url: "https://pub.dev"
     source: hosted
-    version: "2.1.0"
+    version: "2.2.0"
   record_use:
     dependency: transitive
     description:
@@ -1420,18 +1428,18 @@ packages:
     dependency: transitive
     description:
       name: record_web
-      sha256: f53d3da48de3618a331868aec73261d5a75eddd9c09409afd9ec6d66b25db532
+      sha256: "947a4f190d4e874ba66bbcdf41c55e7fbddc1192b84020e0fb7d8c1519b7c762"
       url: "https://pub.dev"
     source: hosted
-    version: "2.1.2"
+    version: "2.2.1"
   record_windows:
     dependency: transitive
     description:
       name: record_windows
-      sha256: e6884f91be4370f122111aca3c04291ae5fe6d8fd045f87afa967635a02dbbac
+      sha256: c708162ff3195e4b8898242410b66233a5081699f519226c4afe985d1eb877e0
       url: "https://pub.dev"
     source: hosted
-    version: "2.2.3"
+    version: "2.4.0"
   resizable_widget:
     dependency: transitive
     description:
@@ -1652,6 +1660,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.10.2"
+  sparkle:
+    dependency: transitive
+    description:
+      name: sparkle
+      sha256: fb779c521ebfbf2bdee4d5bbfdc3817f22744005d75e08154b5730c4dea6a172
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.0"
   sqlite3:
     dependency: transitive
     description:
@@ -2021,10 +2037,11 @@ packages:
   webcrypto:
     dependency: "direct dev"
     description:
-      path: ".dart_tool/patchwork/webcrypto@0.6.2"
-      relative: true
-    source: path
-    version: "0.6.2"
+      name: webcrypto
+      sha256: "218a9848047b56785bbd97369cb62449b29da8a14b65fd993fcb173b340226ae"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.6.4"
   webkit_inspection_protocol:
     dependency: transitive
     description:
@@ -2065,6 +2082,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.3"
+  winsparkle:
+    dependency: transitive
+    description:
+      name: winsparkle
+      sha256: c5ae02924578938c36746a4a562aae31f7556e90b5c7e9ec39a7a96de8d27952
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.0"
   xdg_directories:
     dependency: transitive
     description:

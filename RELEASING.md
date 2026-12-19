@@ -125,8 +125,10 @@ The harness creates a signed fake appcast and patches a throwaway public key int
 Both signing secrets are already configured. Repeat on forks or rotation; generate both keypairs on macOS. Back up both private keys: installed clients reject future updates signed by a different key. The Ed25519 seed can be re-exported from the keychain; a GitHub secret cannot be read back, so keep the DSA private key separately.
 
 ```bash
-macos/Pods/Sparkle/bin/generate_keys            # prints SUPublicEDKey; stores seed in login keychain
-macos/Pods/Sparkle/bin/generate_keys -x key.txt # exports private seed
+# Sparkle's tools arrive with its Swift package: build the macOS app once first
+# (they land in build/macos/SourcePackages/artifacts/sparkle/Sparkle/bin).
+fvm dart run auto_updater:generate_keys            # prints SUPublicEDKey; stores seed in login keychain
+fvm dart run auto_updater:generate_keys -x key.txt # exports private seed
 gh secret set SPARKLE_ED25519_KEY < key.txt
 ```
 

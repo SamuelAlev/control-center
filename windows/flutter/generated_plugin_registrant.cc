@@ -6,7 +6,6 @@
 
 #include "generated_plugin_registrant.h"
 
-#include <auto_updater_windows/auto_updater_windows_plugin_c_api.h>
 #include <file_selector_windows/file_selector_windows.h>
 #include <flutter_inappwebview_windows/flutter_inappwebview_windows_plugin_c_api.h>
 #include <flutter_secure_storage_windows/flutter_secure_storage_windows_plugin.h>
@@ -20,8 +19,6 @@
 #include <system_audio_capture/system_audio_capture_plugin_c_api.h>
 
 void RegisterPlugins(flutter::PluginRegistry* registry) {
-  AutoUpdaterWindowsPluginCApiRegisterWithRegistrar(
-      registry->GetRegistrarForPlugin("AutoUpdaterWindowsPluginCApi"));
   FileSelectorWindowsRegisterWithRegistrar(
       registry->GetRegistrarForPlugin("FileSelectorWindows"));
   FlutterInappwebviewWindowsPluginCApiRegisterWithRegistrar(

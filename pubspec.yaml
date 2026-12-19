@@ -211,11 +211,11 @@ dependencies:
   # above the iframe so events reach Flutter instead. No-op off-web (desktop
   # native platform views don't steal captured drags).
   pointer_interceptor: ^0.10.1+3
-  record: ^7.1.2
+  record: ^7.2.0
   # Transitive via record; pinned for its patch: upstream only shells out to
   # PulseAudio's `pactl`/`parecord`, which a PipeWire-only system (NixOS) does
   # not ship, so the patch falls back to `pw-dump`/`pw-record`.
-  record_linux: 2.1.1
+  record_linux: 2.2.0
   # Driver-free system-output (loopback) audio capture for meeting notes.
   # Local plugin: Core Audio taps (macOS), WASAPI loopback (Windows), PipeWire/PulseAudio monitor (Linux).
   system_audio_capture:
@@ -236,8 +236,12 @@ dependencies:
   # Dart seam (lib/core/update/desktop_updater*.dart). Updates the WHOLE app
   # bundle (UI + embedded cc_server + natives); the check cadence and the
   # drain rule (never prompt mid-recording) live in desktop_update_controller.
-  auto_updater: ^1.0.0
-  auto_updater_windows: 1.0.0 # transitive via auto_updater; pinned for its patch
+  # Since 2.0 the app names each platform's implementation itself: Sparkle
+  # comes in through Swift Package Manager, and the WinSparkle plugin picks the
+  # DLL for the target architecture and posts its events through a native port.
+  auto_updater: ^2.0.0
+  auto_updater_sparkle: ^1.0.0
+  auto_updater_winsparkle: ^1.0.0
   media_kit: ^1.2.6
   media_kit_libs_macos_audio: ^1.1.4
   media_kit_libs_windows_audio: 1.0.9 # exact: patched (see nativeapi above)
@@ -263,9 +267,11 @@ dependency_overrides:
   # sqlite_vector (latest 1.2.0) still constrains hooks/code_assets to ^1,
   # while nativeapi 0.6 (via cnativeapi) needs ^2. Its build hook only uses
   # build(), CodeAsset and OS/Architecture switches, which hooks 2 keeps. Drop
-  # these once sqlite_vector allows ^2.
+  # these once sqlite_vector allows ^2. code_assets is at 2.2 because
+  # native_toolchain_c 0.19.7 (via the Sparkle bindings) needs it, and an
+  # override hides that constraint from the solver.
   hooks: ^2.2.0
-  code_assets: ^2.1.0
+  code_assets: ^2.2.0
   # oniguruma_native (the shiki native engine's library) caps archive below
   # 4.1, hooks below 2.2 and code_assets below 1.3 (the two overrides above
   # cover those), while cc_infra needs archive ^4.5.1. Its
@@ -301,15 +307,19 @@ dev_dependencies:
   rhttp: 0.18.0
   # Runtime used by rhttp's generated Rust bridge bindings.
   flutter_rust_bridge: 2.13.0
-  # webcrypto's build-hook CMake builder. 0.3 uses non-const Architecture-keyed
-  # maps upstream, so the old 0.2.7 patch is gone.
+  # CMake builder behind boring's source build (below).
   native_toolchain_cmake: 0.3.4
-  # Pinned for patches/webcrypto@0.6.2.patch: it requires NASM only for Windows
-  # x86/x64 (the ARM64 runner has none), builds MSVC Windows ARM64 without
-  # assembly, which MSVC cannot assemble, and silences MSVC's C4702 (as
-  # BoringSSL does) that the assembly-free build turns into a -WX error. Its
-  # hook builds in parallel and skips the PATH-triggered CMake reconfigure.
-  webcrypto: 0.6.2
+  # VAPID signing and Web Push encryption in cc_server_core. Since 0.6.3 it
+  # takes BoringSSL from package:boring instead of compiling its own copy.
+  webcrypto: 0.6.4
+  # Transitive via webcrypto; pinned for its patch. Its hook downloads a
+  # prebuilt BoringSSL from the package's GitHub release and checks it against
+  # the SHA-256 pinned in the package. There is no Windows ARM64 prebuilt, so
+  # the patch builds from source for a target without one (CMake and Ninja,
+  # no NASM: MSVC builds Windows on Arm without assembly) and silences MSVC's
+  # C4702 (as BoringSSL does), which that assembly-free build turns into a
+  # -WX error.
+  boring: 0.6.0
 
   # Code generation — drift + json_serializable.
   #
